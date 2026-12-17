@@ -1,4 +1,4 @@
 bin/secrets/
 build/
 .cache/
-ghost_content
+ghost_content.env

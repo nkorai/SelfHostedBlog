@@ -3,11 +3,11 @@ version: '3'
 services:
   ghost:
     container_name: ghost
-    image: ghost:5.110.2-alpine
+    image: ghost:5.130.6-alpine
     restart: always
     hostname: ghost
     environment:
-      - url="https://${DOMAIN_NAME}/"
+      - url="https://${DOMAIN_NAME:?set DOMAIN_NAME in .env}/"
       - NODE_ENV=production
     volumes:
       - ${PWD}/ghost_content:/var/lib/ghost/content
@@ -39,11 +39,11 @@ services:
     depends_on:
       - "rproxy"
     environment:
-      - EMAIL=${EMAIL_ADDRESS}
+      - EMAIL=${EMAIL_ADDRESS:?set EMAIL_ADDRESS in .env}
       - SERVER_CONTAINER=rproxy
       - WEBROOT_PATH=/tmp/letsencrypt/www
       - CERTS_PATH=/etc/nginx/certs
-      - DOMAINS=${DOMAIN_NAME}
+      - DOMAINS=${DOMAIN_NAME:?set DOMAIN_NAME in .env}
       - CHECK_FREQ=7
       - DRY_RUN=false
     restart: always
@@ -53,7 +53,7 @@ services:
     restart: always
     network_mode: bridge
     ports:
-      - 8000:8000/tcp
+      - 127.0.0.1:8000:8000/tcp
     volumes:
       - ./build/ddns:/updater/data
     environment:
@@ -78,15 +78,22 @@ services:
       # Other
       - LOG_LEVEL=info
       - LOG_CALLER=hidden
-  s3_backup:
-    image: peterrus/s3-cron-backup
-    environment:
-      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
-      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
-      - S3_BUCKET_URL=s3://nkorai-blog
-      - AWS_DEFAULT_REGION=us-west-2
-      - CRON_SCHEDULE=0 0 * * *
-      - BACKUP_NAME=blog-backup
-    volumes:
-      - "${PWD}/ghost_content:/data:ro" #use ro to make sure the volume gets mounted read-only
-    restart: always
+  # --- RETIRED 2026-08-13 ---------------------------------------------------
+  # Blog backups now go to the NAS, not S3. homebox runs
+  #   ~/workplace/HomeApps/blog-backup.sh  (nightly 02:12, weekly integrity scrub)
+  # which pulls a *consistent* SQLite snapshot via ~/blog-snapshot.sh on this VM.
+  # All 32 archives from s3://nkorai-blog were copied to
+  #   /mnt/nas_naushcloud/blog_backups/deep/imported-s3/
+  # See /mnt/nas_naushcloud/blog_backups/MANIFEST.md
+#  s3_backup:
+#    image: peterrus/s3-cron-backup
+#    environment:
+#      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+#      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+#      - S3_BUCKET_URL=s3://nkorai-blog
+#      - AWS_DEFAULT_REGION=us-west-2
+#      - CRON_SCHEDULE=0 0 * * *
+#      - BACKUP_NAME=blog-backup
+#    volumes:
+#      - "${PWD}/ghost_content:/data:ro" #use ro to make sure the volume gets mounted read-only
+#    restart: always
