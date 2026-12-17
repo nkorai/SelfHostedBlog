@@ -7,7 +7,7 @@ services:
     restart: always
     hostname: ghost
     environment:
-      - url="https://${DOMAIN_NAME:?set DOMAIN_NAME in .env}/"
+      - url="https://${DOMAIN_NAME:?start the blog with bin/run.sh (systemctl restart selfhostedblog), it exports DOMAIN_NAME}/"
       - NODE_ENV=production
     volumes:
       - ${PWD}/ghost_content:/var/lib/ghost/content
@@ -39,11 +39,11 @@ services:
     depends_on:
       - "rproxy"
     environment:
-      - EMAIL=${EMAIL_ADDRESS:?set EMAIL_ADDRESS in .env}
+      - EMAIL=${EMAIL_ADDRESS:?start the blog with bin/run.sh (systemctl restart selfhostedblog), it exports EMAIL_ADDRESS}
       - SERVER_CONTAINER=rproxy
       - WEBROOT_PATH=/tmp/letsencrypt/www
       - CERTS_PATH=/etc/nginx/certs
-      - DOMAINS=${DOMAIN_NAME:?set DOMAIN_NAME in .env}
+      - DOMAINS=${DOMAIN_NAME:?start the blog with bin/run.sh (systemctl restart selfhostedblog), it exports DOMAIN_NAME}
       - CHECK_FREQ=7
       - DRY_RUN=false
     restart: always

@@ -12,8 +12,12 @@
   },
   "mail": {
     "transport": "SMTP",
+    "from": "Nkorai Blog <blog@mg.nkorai.com>",
     "options": {
       "service": "Mailgun",
+      "host": "smtp.mailgun.org",
+      "port": 587,
+      "secure": false,
       "auth": {
         "user": "MAILGUN_USER",
         "pass": "MAILGUN_PASSWORD"
