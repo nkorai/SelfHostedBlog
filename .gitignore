@@ -2,3 +2,5 @@ bin/secrets/
 build/
 .cache/
 ghost_content.env
+# Ghost database + images + exports: member emails, API keys. Never commit.
+ghost_content/

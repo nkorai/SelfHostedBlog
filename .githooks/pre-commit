@@ -1,0 +1,31 @@
+#!/bin/sh
+# This repo is public. Refuse any commit that would publish secrets or private data.
+# Enable once per clone:  git config core.hooksPath .githooks
+fail=0
+refuse() { echo "pre-commit: $1"; fail=1; }
+
+for f in $(git diff --cached --name-only --diff-filter=ACMR); do
+  case "$f" in
+    ghost_content/*|build/*|.env|*.env)
+      refuse "refusing $f (blog database/content or build output, which holds member emails and injected secrets)" ;;
+    bin/secrets/*)
+      v=$(git show ":$f")
+      case "$v" in placeholder*|your_*|"") ;; *) refuse "refusing $f: it is not a placeholder (a real secret?)" ;; esac ;;
+    *.pem|*.key)
+      case "$f" in bin/ssl/placeholder_*) ;; *) refuse "refusing $f (key or certificate)" ;; esac ;;
+  esac
+done
+
+added=$(git diff --cached -U0 --diff-filter=ACMR -- . ':(exclude)bin/ssl/placeholder_*' | grep '^+' | grep -v '^+++')
+echo "$added" | grep -q -E 'AKIA[0-9A-Z]{16}|[0-9a-f]{32}-[0-9a-f]{8}-[0-9a-f]{8}|key-[0-9a-f]{32}|BEGIN [A-Z ]*PRIVATE KEY' &&
+  refuse "staged lines contain something shaped like a secret (AWS key, Mailgun key or private key)"
+
+# The real values in this clone's bin/secrets must never appear in a staged line.
+for s in bin/secrets/*.txt; do
+  [ -f "$s" ] || continue
+  v=$(cat "$s"); [ ${#v} -ge 12 ] || continue
+  case "$v" in placeholder*|your_*|*@*) continue ;; esac   # a sender address is public anyway
+  echo "$added" | grep -F -q -- "$v" && refuse "staged lines contain the value of $s"
+done
+
+[ $fail = 0 ] || { echo "Commit refused: this repo is public. Unstage with: git restore --staged <file>"; exit 1; }

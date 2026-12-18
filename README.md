@@ -10,6 +10,7 @@ If you plan to fork or push this repo, **make sure Git ignores your secrets**:
 
 ```bash
 git update-index --skip-worktree bin/secrets/*
+git config core.hooksPath .githooks   # pre-commit refuses real secrets, ghost_content/ and build/
 ```
 
 Double-check nothing sensitive is staged via `git status`.
@@ -64,8 +65,9 @@ bin/secrets/
 ├── aws_access_key_id.txt
 ├── aws_secret_access_key.txt
 ├── ddns_secret.txt
-├── mailgun_user.txt
-└── mailgun_password.txt
+├── mailgun_user.txt          # SMTP login, e.g. blog@mg.example.com (sign-in / signup emails)
+├── mailgun_password.txt      # SMTP password
+└── mailgun_api_key.txt       # Mailgun API key (newsletters); run.sh syncs it into Ghost's settings
 ```
 
 ---
